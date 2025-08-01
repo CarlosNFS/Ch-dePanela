@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chá de Panela - Lista de Presentes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 40px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .couple-names {
+            color: #e74c3c;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .event-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #e74c3c;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .gifts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .gift-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gift-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .gift-card.reserved {
+            background: #f8f9fa;
+            opacity: 0.7;
+        }
+
+        .gift-card.reserved::after {
+            content: '✓ RESERVADO';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #27ae60;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .gift-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .gift-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .gift-description {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .gift-price {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .reserve-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #e74c3c;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reserve-btn:hover {
+            background: #c0392b;
+        }
+
+        .reserve-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .modal h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .modal input:focus {
+            outline: none;
+            border-color: #e74c3c;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            padding: 15px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .gifts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                justify-content: center;
+            }
+            
+            .filter-btn {
+                font-size: 0.9em;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>💕 Chá de Panela 💕</h1>
+                <div class="couple-names">Maria & João</div>
+                <p class="subtitle">Ajudem-nos a começar nossa nova vida juntos!</p>
+                
+                <div class="event-info">
+                    <p><strong>📅 Data:</strong> 15 de Setembro de 2024</p>
+                    <p><strong>🕕 Horário:</strong> 15:00h</p>
+                    <p><strong>📍 Local:</strong> Salão da Igreja São José</p>
+                    <p><strong>📞 Contato:</strong> (11) 99999-9999</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalItems">0</div>
+                    <div class="stat-label">Itens Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="reservedItems">0</div>
+                    <div class="stat-label">Já Reservados</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="availableItems">0</div>
+                    <div class="stat-label">Disponíveis</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-category="all">Todos</button>
+            <button class="filter-btn" data-category="cozinha">Cozinha</button>
+            <button class="filter-btn" data-category="casa">Casa</button>
+            <button class="filter-btn" data-category="banheiro">Banheiro</button>
+            <button class="filter-btn" data-category="eletronicos">Eletrônicos</button>
+        </div>
+
+        <div class="gifts-grid" id="giftsGrid">
+            <!-- Os presentes serão carregados aqui pelo JavaScript -->
+        </div>
+
+        <div class="footer">
+            <h3>💝 Obrigada pela presença e carinho! 💝</h3>
+            <p>Sua presença é o maior presente, mas se quiser nos presentear, ficamos muito gratos!</p>
+            <p><em>Com amor, Maria & João</em></p>
+        </div>
+    </div>
+
+    <!-- Modal para reserva -->
+    <div id="reserveModal" class="modal">
+        <div class="modal-content">
+            <h2>Reservar Presente</h2>
+            <p id="modalGiftName"></p>
+            <input type="text" id="guestName" placeholder="Seu nome completo" required>
+            <input type="email" id="guestEmail" placeholder="Seu e-mail" required>
+            <input type="tel" id="guestPhone" placeholder="Seu telefone (opcional)">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" onclick="closeModal()">Cancelar</button>
+                <button class="modal-btn confirm-btn" onclick="confirmReservation()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lista de presentes
+        const gifts = [
+            // Cozinha
+            {
+                id: 1,
+                name: "Jogo de Panelas Antiaderente",
+                description: "Conjunto com 5 panelas antiaderentes de alta qualidade",
+                price: "R$ 299,90",
+                category: "cozinha",
+                icon: "🍳",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 2,
+                name: "Liquidificador",
+                description: "Liquidificador 3.2L com 12 velocidades",
+                price: "R$ 189,90",
+                category: "eletronicos",
+                icon: "🥤",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 3,
+                name: "Jogo de Facas",
+                description: "Kit com 6 facas profissionais com suporte",
+                price: "R$ 149,90",
+                category: "cozinha",
+                icon: "🔪",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 4,
+                name: "Microondas",
+                description: "Microondas 20L com timer digital",
+                price: "R$ 399,90",
+                category: "eletronicos",
+                icon: "📱",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 5,
+                name: "Jogo de Pratos",
+                description: "Aparelho de jantar para 6 pessoas - 30 peças",
+                price: "R$ 199,90",
+                category: "casa",
+                icon: "🍽️",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 6,
+                name: "Cafeteira Elétrica",
+                description: "Cafeteira automática com jarra térmica",
+                price: "R$ 229,90",
+                category: "eletronicos",
+                icon: "☕",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 7,
+                name: "Conjunto de Bowls",
+                description: "5 bowls de vidro temperado com tampas",
+                price: "R$ 89,90",
+                category: "cozinha",
+                icon: "🥣",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 8,
+                name: "Ferro de Passar",
+                description: "Ferro a vapor com base cerâmica",
+                price: "R$ 159,90",
+                category: "casa",
+                icon: "👔",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 9,
+                name: "Jogo de Copos",
+                description: "12 copos de vidro - 6 para água e 6 para suco",
+                price: "R$ 79,90",
+                category: "casa",
+                icon: "🥛",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 10,
+                name: "Batedeira",
+                description: "Batedeira planetária 4.2L com 3 batedores",
+                price: "R$ 349,90",
+                category: "eletronicos",
+                icon: "🧁",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 11,
+                name: "Jogo de Toalhas",
+                description: "Kit com 5 toalhas de banho felpudas",
+                price: "R$ 129,90",
+                category: "banheiro",
+                icon: "🛁",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 12,
+                name: "Aspirador de Pó",
+                description: "Aspirador vertical 2 em 1 sem fio",
+                price: "R$ 279,90",
+                category: "casa",
+                icon: "🧹",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 13,
+                name: "Jogo de Cama",
+                description: "Jogo de lençol casal 4 peças 100% algodão",
+                price: "R$ 169,90",
+                category: "casa",
+                icon: "🛏️",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 14,
+                name: "Conjunto de Potes",
+                description: "10 potes herméticos para organizar a despensa",
+                price: "R$ 99,90",
+                category: "cozinha",
+                icon: "🥫",
+                reserved: false,
+                reservedBy: null
+            },
+            {
+                id: 15,
+                name: "Secador de Cabelo",
+                description: "Secador profissional 2000W com difusor",
+                price: "R$ 119,90",
+                category: "banheiro",
+                icon: "💨",
+                reserved: false,
+                reservedBy: null
+            }
+        ];
+
+        let currentFilter = 'all';
+        let selectedGiftId = null;
+
+        // Carregar presentes do localStorage se existirem
+        function loadFromStorage() {
+            const saved = localStorage.getItem('chaPresentesList');
+            if (saved) {
+                const savedGifts = JSON.parse(saved);
+                savedGifts.forEach(savedGift => {
+                    const gift = gifts.find(g => g.id === savedGift.id);
+                    if (gift) {
+                        gift.reserved = savedGift.reserved;
+                        gift.reservedBy = savedGift.reservedBy;
+                    }
+                });
+            }
+        }
+
+        // Salvar no localStorage
+        function saveToStorage() {
+            localStorage.setItem('chaPresentesList', JSON.stringify(gifts));
+        }
+
+        // Renderizar presentes
+        function renderGifts() {
+            const grid = document.getElementById('giftsGrid');
+            const filteredGifts = currentFilter === 'all' 
+                ? gifts 
+                : gifts.filter(gift => gift.category === currentFilter);
+
+            grid.innerHTML = '';
+
+            filteredGifts.forEach(gift => {
+                const giftCard = document.createElement('div');
+                giftCard.className = `gift-card ${gift.reserved ? 'reserved' : ''}`;
+                
+                giftCard.innerHTML = `
+                    <div class="gift-icon">${gift.icon}</div>
+                    <div class="gift-name">${gift.name}</div>
+                    <div class="gift-description">${gift.description}</div>
+                    <div class="gift-price">${gift.price}</div>
+                    <button class="reserve-btn" 
+                            ${gift.reserved ? 'disabled' : ''} 
+                            onclick="openReserveModal(${gift.id})">
+                        ${gift.reserved ? 'Já Reservado' : 'Reservar Presente'}
+                    </button>
+                    ${gift.reserved ? `<p style="margin-top: 10px; font-size: 0.9em; color: #27ae60;"><strong>Reservado por:</strong> ${gift.reservedBy.name}</p>` : ''}
+                `;
+
+                grid.appendChild(giftCard);
+            });
+
+            updateStats();
+        }
+
+        // Atualizar estatísticas
+        function updateStats() {
+            const total = gifts.length;
+            const reserved = gifts.filter(g => g.reserved).length;
+            const available = total - reserved;
+
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('reservedItems').textContent = reserved;
+            document.getElementById('availableItems').textContent = available;
+        }
+
+        // Filtros
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.category;
+                renderGifts();
+            });
+        });
+
+        // Modal
+        function openReserveModal(giftId) {
+            selectedGiftId = giftId;
+            const gift = gifts.find(g => g.id === giftId);
+            document.getElementById('modalGiftName').textContent = gift.name;
+            document.getElementById('reserveModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('reserveModal').style.display = 'none';
+            selectedGiftId = null;
+            // Limpar campos
+            document.getElementById('guestName').value = '';
+            document.getElementById('guestEmail').value = '';
+            document.getElementById('guestPhone').value = '';
+        }
+
+        function confirmReservation() {
+            const name = document.getElementById('guestName').value.trim();
+            const email = document.getElementById('guestEmail').value.trim();
+            const phone = document.getElementById('guestPhone').value.trim();
+
+            if (!name || !email) {
+                alert('Por favor, preencha seu nome e e-mail.');
+                return;
+            }
+
+            const gift = gifts.find(g => g.id === selectedGiftId);
+            gift.reserved = true;
+            gift.reservedBy = { name, email, phone };
+
+            saveToStorage();
+            renderGifts();
+            closeModal();
+
+            // Feedback para o usuário
+            alert(`Obrigada, ${name}! O presente "${gift.name}" foi reservado para você. Entraremos em contato em breve!`);
+        }
+
+        // Fechar modal clicando fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('reserveModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderGifts();
+        });
+    </script>
+</body>
+</html>
